@@ -294,7 +294,11 @@ def drift(
             else:
                 log(f"[{cycle}] Reconnect command returned error")
 
-        # Sleep until next cycle
+        # Sleep until next cycle — but not after the final cycle, where there is
+        # no next cycle to wait for (otherwise --count N hangs a full interval,
+        # up to 90s by default, and misleadingly logs "Next cycle in …").
+        if count != 0 and cycle >= count:
+            break
         sleep_time = interval + random.randint(-jitter // 2, jitter)
         sleep_time = max(sleep_time, 10)  # minimum 10 seconds
         next_cycle_in = sleep_time
